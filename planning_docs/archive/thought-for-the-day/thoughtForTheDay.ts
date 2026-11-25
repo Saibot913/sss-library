@@ -1,3 +1,6 @@
+// ARCHIVED 2026-11-24: was src/lib/thoughtForTheDay.ts. Not compiled. Copy back
+// into src/lib/ to reuse. See README.md in this folder.
+
 import { supabase } from './supabaseClient'
 
 export type ThoughtForTheDay = {
@@ -8,7 +11,7 @@ export type ThoughtForTheDay = {
   quote: string | null
 }
 
-// Rows are written by the importer in tools/thought-of-the-day/ (a Google
+// Rows are written by the importer in Code.gs next to this file (a Google
 // Apps Script on a daily trigger that parses the Sai Inspires group email).
 // The table is supabase/migrations/0003_thought_of_the_day.sql.
 //
