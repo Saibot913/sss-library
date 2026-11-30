@@ -15,6 +15,11 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Auth email sender (2026-11-29)_
+
+### Changed
+- Sign-in codes now send from the library's own Gmail (`sacsailibrary@gmail.com`, "SSS Library") instead of a personal account, and arrive in the inbox rather than spam. Supabase dashboard change only; docs updated.
+
 _Report an Issue form (2026-11-29)_
 
 ### Added
