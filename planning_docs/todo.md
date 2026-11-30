@@ -9,8 +9,8 @@ the checkout bug as unresolved and book covers as blocked — both are done now.
 - **Loan lifecycle** (migrations `20261016000000`, `...0100`, `...0200`, applied): available -> **reserved** (cart "Check Out", 5 days, unavailable to others) -> **checked_out** (patron taps Check Out on My Books after collecting) -> **returned** (patron taps Return, or staff Mark Returned; sits on the Return Shelf) -> **available** (staff mark Back on Shelf). An uncollected reservation is released after 5 days. Expiry is lazy (`release_expired_reservations()` runs on catalog load and before reserve/list calls); there is no scheduler. The waitlist is unchanged and still means "no copy available". Staff can Release a reservation; they do not mark pickups.
 - Checkout shows a large dialog (title, category, copy ID) and the patron stays on the page; book detail refreshes afterwards.
 - Site password gate removed; first-visit sign-in/sign-up popup instead (see `spec.md` §4).
-- Help tab (`/help`): "How borrowing works" guide and FAQ with real answers; the "Report an Issue" button is blank until a Google Form URL is set as `ISSUE_FORM_URL` in `src/lib/help.ts`.
-- Thought for the Day **retired (2026-11-24)**. The page, `src/lib/thoughtForTheDay.ts` and the Apps Script importer moved to [`planning_docs/archive/thought-for-the-day/`](archive/thought-for-the-day/README.md), which also explains how to build any future daily display. `/thought` still redirects home. The table stays in the live database. **To do (owner):** delete the importer's daily trigger in Apps Script so it stops writing rows and doesn't start failing when legacy Supabase keys are retired at the end of 2026.
+- Help tab (`/help`): "How borrowing works" guide and FAQ with real answers; the "Report an Issue" button opens the library's Google Form (`ISSUE_FORM_URL` in `src/lib/help.ts`, set 2026-11-29).
+- Thought for the Day **retired (2026-11-24)**. The page, `src/lib/thoughtForTheDay.ts` and the Apps Script importer moved to [`planning_docs/archive/thought-for-the-day/`](archive/thought-for-the-day/README.md), which also explains how to build any future daily display. `/thought` still redirects home. The table stays in the live database. The importer's Apps Script lives in an account we don't have; it writes with the *legacy* service_role key, so it stops on its own when Supabase retires legacy keys at the end of 2026 (the app, tests and CI all use `sb_` keys as of 2026-11-29). Its owner can delete the trigger to skip the failure emails.
 - CI audit fixed: `brace-expansion`/`source-map-js` overridden; `braces` advisory GHSA-vfj7-8cjw-p6xm ignore since removed (no longer matches the audit).
 - e2e now runs with one worker (two specs share one test patron).
 - **Done:** each copy's `location` code (e.g. `3.1`) shows to patrons as **Section** in the reservation dialog and on My Books ("Category · Section 3.1 · Copy ID"). Front-end only: `location` was already readable by anon, so the catalog select in `src/lib/books.ts` now includes it and My Books looks codes up from the cached catalog instead of changing the loan RPCs.
@@ -83,8 +83,8 @@ migration `0031`):
 ## Blocked items (need something from you before I can proceed)
 
 - ~~**Reviews & Volunteer Google Forms**~~ — done: PR #30 merged; `REVIEW_FORM_URL` and
-  `VOLUNTEER_FORM_URL` are set. Still open: `ISSUE_FORM_URL` (`src/lib/help.ts`, Help page
-  "Report an Issue") is empty until that Google Form is created.
+  `VOLUNTEER_FORM_URL` are set. `ISSUE_FORM_URL` (Help page "Report an Issue") set
+  2026-11-29 too.
 - **7 books still missing `author`, `tags`, and/or `published_by`** (data entry, not code) —
   `GV01.01-E` (Gita Vahini, no author), `GSK01` (Glory of Sri Krishna, no author), `PH01`
   (Purifying the Heart, no author, no publisher), `TH01` (Transformation of the Heart, no
@@ -100,12 +100,12 @@ migration `0031`):
 
 ## Deploy readiness — still not launch-ready even though features are close to MVP
 
-- No hosting/deploy config exists (no Vercel/Netlify config, no deploy step in
-  `.github/workflows/`).
+- Hosting: Netlify (`sss-library.netlify.app`) builds `main` and a deploy preview per PR
+  through its GitHub integration; `public/_redirects` handles SPA routes.
 - Auth emails still route through a personal Gmail SMTP relay — codes land in spam,
   unblocks dev but not real patrons.
-- Confirm (admin-side, not code): category data cleanup done, `staff` table has the right
-  people (check the live `staff` table in Supabase, not this file, for who's currently listed).
+- Confirm (admin-side, not code): category data cleanup done. `staff` table reviewed
+  2026-11-29 (check the live table, not this file, for who's listed).
 
 ## Open, not urgent
 

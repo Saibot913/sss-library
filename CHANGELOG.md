@@ -15,6 +15,11 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Report an Issue form (2026-11-29)_
+
+### Added
+- Help page "Report an Issue" button now opens a real Google Form (name, email or phone, what's wrong), set up like the Volunteer and Reviews forms.
+
 _Section display and housekeeping (2026-11-24)_
 
 ### Added
