@@ -82,12 +82,9 @@ migration `0031`):
 
 ## Blocked items (need something from you before I can proceed)
 
-- **Reviews & Volunteer Google Forms** (PR #30, `surya-community-forms`, intentionally left
-  open): `REVIEW_FORM_URL` (`src/lib/reviews.ts`) and `VOLUNTEER_FORM_URL`
-  (`src/lib/volunteers.ts`) are both still empty strings — the actual Google Forms were never
-  created. The input-box UI itself is built; it just isn't wired to a real submission
-  destination yet. Needs your org's Google account to create the forms, then drop the URLs
-  in and merge.
+- ~~**Reviews & Volunteer Google Forms**~~ — done: PR #30 merged; `REVIEW_FORM_URL` and
+  `VOLUNTEER_FORM_URL` are set. Still open: `ISSUE_FORM_URL` (`src/lib/help.ts`, Help page
+  "Report an Issue") is empty until that Google Form is created.
 - **7 books still missing `author`, `tags`, and/or `published_by`** (data entry, not code) —
   `GV01.01-E` (Gita Vahini, no author), `GSK01` (Glory of Sri Krishna, no author), `PH01`
   (Purifying the Heart, no author, no publisher), `TH01` (Transformation of the Heart, no
