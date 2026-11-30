@@ -42,6 +42,7 @@ export const FAQS: { question: string; answer: string }[] = [
   },
 ]
 
-// Google Form for reporting a problem or asking for help. Leave empty until
-// the form exists; the page then shows "coming soon" instead of a dead link.
-export const ISSUE_FORM_URL = ''
+// Google Form for reporting a problem or asking for help. Owned by the library's
+// Google account, same as the Volunteer and Reviews forms. Empty string makes
+// the Help page show "coming soon" instead of a link.
+export const ISSUE_FORM_URL = 'https://forms.gle/MAEXmVgf2eean8fp6'
