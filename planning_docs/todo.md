@@ -16,7 +16,7 @@ the checkout bug as unresolved and book covers as blocked — both are done now.
 - **Done:** each copy's `location` code (e.g. `3.1`) shows to patrons as **Section** in the reservation dialog and on My Books ("Category · Section 3.1 · Copy ID"). Front-end only: `location` was already readable by anon, so the catalog select in `src/lib/books.ts` now includes it and My Books looks codes up from the cached catalog instead of changing the loan RPCs.
 - **Not needed (by design):** confirmation / expiry-reminder emails. The reservation dialog tells the patron no email is sent, My Books shows each reservation with its collect-by date, and staff use the Ready for Pickup list for waitlist follow-up, so no sending domain is required.
 - **Not an issue:** dashboard counts. "Active holds" counts every copy with a live `reserved_until` (5-day reservations included), and a return sets `returned_at`, so returned copies drop out of "Active loans".
-- **Open:** a patron can tap Return/Check Out without being at the center (honor system); auth emails still go through a Gmail SMTP relay, planned to switch to `sacsailibrary@gmail.com` (or a domain mailer).
+- **Open:** a patron can tap Return/Check Out without being at the center (honor system); auth emails now send from `sacsailibrary@gmail.com` (see Deploy readiness).
 
 ## What's actually done and live in production (through today)
 
@@ -102,8 +102,11 @@ migration `0031`):
 
 - Hosting: Netlify (`sss-library.netlify.app`) builds `main` and a deploy preview per PR
   through its GitHub integration; `public/_redirects` handles SPA routes.
-- Auth emails still route through a personal Gmail SMTP relay — codes land in spam,
-  unblocks dev but not real patrons.
+- Auth emails: Supabase custom SMTP now sends as "SSS Library" <sacsailibrary@gmail.com>
+  via `smtp.gmail.com:587` with an app password on that account (set 2026-11-29). A test
+  code landed in the Gmail inbox (Primary), not spam. Gmail caps this at ~500 emails/day;
+  a domain mailer (Resend/Brevo + SPF/DKIM on a domain we control) is the upgrade path if
+  that's ever hit or other providers start filtering.
 - Confirm (admin-side, not code): category data cleanup done. `staff` table reviewed
   2026-11-29 (check the live table, not this file, for who's listed).
 
