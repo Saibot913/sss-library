@@ -1,3 +1,5 @@
+> **Archived 2026-11-24.** Thought for the Day was retired; this is kept as the setup guide for rebuilding it or something like it. See [README.md](README.md).
+
 # Thought for the day — importer setup
 
 The daily "Sai Inspires" thought is emailed out by Sri Sathya Sai Media Centre. [`Code.gs`](Code.gs) is a Google Apps Script that reads that email once a day, pulls the text out, and saves it to Supabase. The website then just reads a table — it never touches email or sssmediacentre.org.
@@ -22,7 +24,7 @@ The email is the only reliable source, and it arrives as real text rather than a
 
 ## 1. Create the table
 
-Run [`supabase/migrations/0003_thought_of_the_day.sql`](../../supabase/migrations/0003_thought_of_the_day.sql) against the project — paste it into the Supabase dashboard's **SQL Editor** and hit Run.
+Run [`supabase/migrations/0003_thought_of_the_day.sql`](../../../supabase/migrations/0003_thought_of_the_day.sql) against the project — paste it into the Supabase dashboard's **SQL Editor** and hit Run.
 
 Confirm it worked: **Table Editor** should now list `thought_of_the_day`, empty.
 
@@ -113,7 +115,7 @@ Set up a forwarding rule from that Gmail to a real person, or add them as a coll
 
 ## Reading it from the frontend
 
-The app never touches Gmail or sssmediacentre.org — it reads the table, and only through [`src/lib/thoughtForTheDay.ts`](../../src/lib/thoughtForTheDay.ts), which is implemented:
+The app never touches Gmail or sssmediacentre.org — it reads the table, and only through `src/lib/thoughtForTheDay.ts` (archived copy: [`thoughtForTheDay.ts`](thoughtForTheDay.ts)), which was implemented:
 
 ```ts
 import { fetchThoughtForTheDay } from './lib/thoughtForTheDay'

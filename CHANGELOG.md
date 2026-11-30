@@ -28,6 +28,7 @@ _Section display and housekeeping (2026-11-24)_
 - Bumped vite 8.3.0 -> 8.3.3 (dev dependency) for high-severity advisory GHSA-587h-7wmj-h5pm, which was failing the CI dependency audit. Supersedes Dependabot PR #61.
 
 ### Removed
+- Thought for the Day retired. The page component, `src/lib/thoughtForTheDay.ts` and the Apps Script importer (`tools/thought-of-the-day/`) moved to `planning_docs/archive/thought-for-the-day/`, with a write-up on how to build a future daily display. `/thought` still redirects home. The `thought_of_the_day` table is left in the database (no migration).
 - `pnpm.auditConfig` ignore for the `braces` advisory (GHSA-vfj7-8cjw-p6xm): it no longer matches anything in `pnpm audit`.
 
 _v1 edits (2026-10-15 to 2026-10-16)_

@@ -147,7 +147,7 @@ Browser support: Chrome/Edge/Safari, and Firefox 126+ (older Firefox would silen
 
 ### 7. Rucheet aunty's quotes list — not started (2026-09-09)
 
-**Status: idea only, nothing built.** Need to get Rucheet aunty's quotes list integrated into the site — she has a compiled list of quotes to source from. Not yet fleshed out: where it displays (its own section, folded into the existing `/thought` page alongside `thoughtForTheDay.ts`, or something separate), how the list itself gets into the app (one-time import into a table vs. an ongoing feed like the thought-of-the-day importer), and whether it needs attribution/formatting decisions the way the Sai Inspires quotes did. A Conductor workspace already exists for this on branch `surya-swami-reading-quotes` — flesh this out through conversation before building, same as everything else in this file.
+**Status: idea only, nothing built.** Need to get Rucheet aunty's quotes list integrated into the site — she has a compiled list of quotes to source from. Not yet fleshed out: where it displays (its own section or something separate; the `/thought` page was retired, see [`archive/thought-for-the-day/`](archive/thought-for-the-day/README.md) for the daily-display pattern), how the list itself gets into the app (a one-time import into a table, which that pattern's "no job at all" option covers, vs. an ongoing feed like the old thought-of-the-day importer), and whether it needs attribution/formatting decisions the way the Sai Inspires quotes did. A Conductor workspace already exists for this on branch `surya-swami-reading-quotes` — flesh this out through conversation before building, same as everything else in this file.
 
 ### 8. Staff hub restructure + per-book/library reviews — DONE (2026-09-16)
 

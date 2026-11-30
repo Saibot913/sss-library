@@ -10,7 +10,7 @@ the checkout bug as unresolved and book covers as blocked — both are done now.
 - Checkout shows a large dialog (title, category, copy ID) and the patron stays on the page; book detail refreshes afterwards.
 - Site password gate removed; first-visit sign-in/sign-up popup instead (see `spec.md` §4).
 - Help tab (`/help`): "How borrowing works" guide and FAQ with real answers; the "Report an Issue" button is blank until a Google Form URL is set as `ISSUE_FORM_URL` in `src/lib/help.ts`.
-- Thought for the Day page switched off (nav link removed, `/thought` redirects home). Code, importer and table left in place; re-enable by restoring the route element and nav entry in `App.tsx`. Entities are also decoded at read time; the live Apps Script importer still needs the fixed `decodeEntities()` pasted in by hand.
+- Thought for the Day **retired (2026-11-24)**. The page, `src/lib/thoughtForTheDay.ts` and the Apps Script importer moved to [`planning_docs/archive/thought-for-the-day/`](archive/thought-for-the-day/README.md), which also explains how to build any future daily display. `/thought` still redirects home. The table stays in the live database. **To do (owner):** delete the importer's daily trigger in Apps Script so it stops writing rows and doesn't start failing when legacy Supabase keys are retired at the end of 2026.
 - CI audit fixed: `brace-expansion`/`source-map-js` overridden; `braces` advisory GHSA-vfj7-8cjw-p6xm ignore since removed (no longer matches the audit).
 - e2e now runs with one worker (two specs share one test patron).
 - **Done:** each copy's `location` code (e.g. `3.1`) shows to patrons as **Section** in the reservation dialog and on My Books ("Category · Section 3.1 · Copy ID"). Front-end only: `location` was already readable by anon, so the catalog select in `src/lib/books.ts` now includes it and My Books looks codes up from the cached catalog instead of changing the loan RPCs.
@@ -82,12 +82,9 @@ migration `0031`):
 
 ## Blocked items (need something from you before I can proceed)
 
-- **Reviews & Volunteer Google Forms** (PR #30, `surya-community-forms`, intentionally left
-  open): `REVIEW_FORM_URL` (`src/lib/reviews.ts`) and `VOLUNTEER_FORM_URL`
-  (`src/lib/volunteers.ts`) are both still empty strings — the actual Google Forms were never
-  created. The input-box UI itself is built; it just isn't wired to a real submission
-  destination yet. Needs your org's Google account to create the forms, then drop the URLs
-  in and merge.
+- ~~**Reviews & Volunteer Google Forms**~~ — done: PR #30 merged; `REVIEW_FORM_URL` and
+  `VOLUNTEER_FORM_URL` are set. Still open: `ISSUE_FORM_URL` (`src/lib/help.ts`, Help page
+  "Report an Issue") is empty until that Google Form is created.
 - **7 books still missing `author`, `tags`, and/or `published_by`** (data entry, not code) —
   `GV01.01-E` (Gita Vahini, no author), `GSK01` (Glory of Sri Krishna, no author), `PH01`
   (Purifying the Heart, no author, no publisher), `TH01` (Transformation of the Heart, no
