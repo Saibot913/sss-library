@@ -19,6 +19,7 @@ _Cleanup after the test database (2026-12-29)_
 
 ### Changed
 - Dependabot PRs no longer need a changelog line.
+- `AGENTS.md` covers the local test database and working in Pane.
 
 ### Removed
 - The accounts and loans that old test runs left in the live library. Staff dashboard counts now show real activity only.
