@@ -1,0 +1,21 @@
+# Two known false alarms, allowed only as these exact values in these exact files.
+# regexTarget = "secret" checks the value itself, not its line, so a real secret
+# next to one of them is still caught.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable key. Public by design: the website sends it to every visitor."
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^\.conductor/settings\.toml$''']
+regexes = ['''^sb_publishable_QSlyIMSQPW-5LJRdJ3FW8A_infUl-db$''']
+regexTarget = "secret"
+
+[[allowlists]]
+description = "Made-up token in a BMAD testing example."
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^\.claude/skills/bmad-testarch-(nfr|test-review)/resources/knowledge/api-testing-patterns\.md$''']
+regexes = ['''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.\.\.$''']
+regexTarget = "secret"
