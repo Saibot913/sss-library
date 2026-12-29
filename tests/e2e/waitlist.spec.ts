@@ -1,5 +1,6 @@
 import { test, expect } from '../support/merged-fixtures'
 import { grantSiteAccess } from '../support/helpers/site-access'
+import { stubFirstBookLoan } from '../support/helpers/stub-catalog'
 
 // Signed-in coverage (actually joining/leaving a waitlist) isn't possible
 // yet — this app's auth fixture can't mint a session because there's no
@@ -9,29 +10,12 @@ import { grantSiteAccess } from '../support/helpers/site-access'
 
 test.describe('Waitlist gating on the book detail page', () => {
   test('[P0] a signed-out patron sees Join Waitlist on a fully-checked-out book, and it opens the login modal', async ({ page, interceptNetworkCall }) => {
-    // Given: exactly one book with every copy on loan. The suite runs against
-    // the real library, where it's normal for nothing to be on loan, so mark
-    // the first book's copies as checked out in the real catalog response.
-    let onLoanTitle = ''
-    const catalogLoaded = interceptNetworkCall({
-      method: 'GET',
-      url: '**/rest/v1/books?*',
-      handler: async (route, request) => {
-        const response = await route.fetch()
-        const books = (await response.json()) as { title: string; copies: { status: string }[] }[]
-        const isFirstPage = new URL(request.url()).searchParams.get('offset') === '0'
-        books.forEach((book, index) => {
-          const onLoan = isFirstPage && index === 0
-          if (onLoan) onLoanTitle = book.title.trim()
-          book.copies.forEach(copy => (copy.status = onLoan ? 'checked_out' : 'available'))
-        })
-        await route.fulfill({ response, json: books })
-      },
-    })
+    // Given: exactly one book with every copy on loan
+    const loadedTitle = stubFirstBookLoan(interceptNetworkCall, () => true)
 
     await grantSiteAccess(page)
     await page.goto('/catalog')
-    await catalogLoaded
+    const onLoanTitle = await loadedTitle
 
     // Filter down to books with zero available copies (sidebar "Availability" radio).
     await page.getByText('On loan', { exact: true }).click()

@@ -131,11 +131,10 @@ function toBook(row: BookRow): Book {
 // v3: each copy gained `location` (section code) for the checkout dialog and My Books.
 const CACHE_KEY = 'sss-library:books:v3'
 
-// The one volatile part of a Book is copiesAvailable, so the TTL is really
-// "how long may availability be wrong for?" Five minutes matches the
-// reservation hold window in migration 0001, which is already the amount
-// of staleness the checkout flow is built to tolerate. Cutting it shorter
-// trades page-load speed for accuracy that the database re-checks anyway.
+// The one volatile part of a Book is copiesAvailable. The catalog itself only
+// uses the cache as an instant first paint and re-checks right after (see
+// refreshBooks() in App.tsx); trusting it alone showed returned books as
+// "On Loan" for up to this long, even across reloads.
 const CACHE_TTL_MS = 5 * 60 * 1000
 
 type CacheEntry = {
@@ -188,10 +187,21 @@ function isFresh(entry: CacheEntry): boolean {
 // call having written the cache before the other reads it.
 let inFlight: Promise<Book[]> | null = null
 
-export async function fetchBooks(): Promise<Book[]> {
+/** The catalog as last saved in this browser, if recent enough to show while refreshBooks() runs. */
+export function getCachedBooks(): Book[] | null {
   const cached = readCache()
-  if (cached && isFresh(cached)) return cached.books
+  return cached && isFresh(cached) ? cached.books : null
+}
+
+/** The catalog, from the cache when it's recent. Availability may be out of date: use refreshBooks() to show it. */
+export async function fetchBooks(): Promise<Book[]> {
+  return getCachedBooks() ?? refreshBooks()
+}
+
+/** The catalog straight from Supabase, ignoring (and then updating) the cache. */
+export async function refreshBooks(): Promise<Book[]> {
   if (inFlight) return inFlight
+  const cached = readCache()
 
   inFlight = fetchAllBooks()
     .then(books => {
