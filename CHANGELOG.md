@@ -15,6 +15,12 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Stale availability (2026-12-29)_
+
+### Fixed
+- A returned book could keep showing "On Loan" for up to five minutes, even after reloading. The site now re-checks availability on every page load and whenever you come back to the tab.
+- The checkout and staff-return e2e tests now put their books back when they finish, pass or fail. The checkout test used to leave a real book on loan after every PR.
+
 _Dev server and dependency security (2026-12-29)_
 
 ### Changed

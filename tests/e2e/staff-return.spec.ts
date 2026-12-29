@@ -1,4 +1,5 @@
 import { test, expect } from '../support/merged-fixtures'
+import { returnTestPatronBooks } from '../support/helpers/return-test-loans'
 import { grantSiteAccess } from '../support/helpers/site-access'
 import { mintSessionForEmail } from '../support/mint-session'
 import { testPatronEmail } from '../support/supabase-admin'
@@ -12,6 +13,9 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
 // supabase/migrations/0025_fix_staff_return_book_ambiguous_column.sql.)
 test.describe('Staff returns', () => {
   test.use({ authSessionEnabled: true, authOptions: { userIdentifier: process.env.TEST_STAFF_EMAIL } })
+
+  // Runs even when the test fails: these are real library books.
+  test.afterEach(returnTestPatronBooks)
 
   test('[P0] a reserved book goes checked out -> return shelf -> back on the shelf', async ({ page, apiRequest }) => {
     // Given: a fresh reservation, created through the same RPC the cart's

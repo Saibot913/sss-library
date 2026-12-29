@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { fetchBooks, addBook, addCopy, updateBook, updateCopy, type Book, type CopyStatus } from './lib/books'
+import { fetchBooks, getCachedBooks, refreshBooks, addBook, addCopy, updateBook, updateCopy, type Book, type CopyStatus } from './lib/books'
 import { useBookCover } from './lib/bookCovers'
 import { CHECKOUT_GUIDE, FAQS, ISSUE_FORM_URL } from './lib/help'
 import { VOLUNTEER_FORM_URL, VOLUNTEER_RESPONSES_SHEET_URL } from './lib/volunteers'
@@ -3199,7 +3199,14 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
-    fetchBooks()
+    // Show the saved catalog straight away, then always re-check it: its
+    // availability may have changed since this browser last looked.
+    const cached = getCachedBooks()
+    if (cached) {
+      setBooks(cached)
+      setBooksLoading(false)
+    }
+    refreshBooks()
       .then(data => { if (!cancelled) setBooks(data) })
       .catch(err => { if (!cancelled) setBooksError(err instanceof Error ? err.message : 'Failed to load books') })
       .finally(() => { if (!cancelled) setBooksLoading(false) })
@@ -3212,10 +3219,20 @@ export default function App() {
   // whenever availability changes anywhere. Book detail pages derive from
   // this same `books` state rather than fetching their own copy, so this
   // alone keeps both the catalog and detail views live.
-  useCopiesAvailabilitySubscription(() => {
-    invalidateBooksCache()
-    fetchBooks().then(setBooks).catch(err => console.error('Realtime book refresh failed:', err))
-  })
+  function refreshCatalog() {
+    refreshBooks().then(setBooks).catch(err => console.error('Book refresh failed:', err))
+  }
+  useCopiesAvailabilitySubscription(refreshCatalog)
+
+  // Browsers drop the live connection while a tab is asleep, and anything that
+  // changed meanwhile is never re-sent -- so also refetch on coming back.
+  useEffect(() => {
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') refreshCatalog()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)

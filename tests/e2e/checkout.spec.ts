@@ -1,4 +1,5 @@
 import { test, expect } from '../support/merged-fixtures'
+import { returnTestPatronBooks } from '../support/helpers/return-test-loans'
 import { grantSiteAccess } from '../support/helpers/site-access'
 
 // This exact flow (add to cart -> check out -> show up on their account) was broken in production for an unknown period before being
@@ -8,6 +9,9 @@ import { grantSiteAccess } from '../support/helpers/site-access'
 // the profile-completion gate (that's signup.spec.ts).
 test.describe('Checkout', () => {
   test.use({ authSessionEnabled: true }) // defaults to the seeded patron identity
+
+  // Runs even when the test fails: these are real library books.
+  test.afterEach(returnTestPatronBooks)
 
   test('[P0] a signed-in patron checks out an available book and it is reserved for pickup', async ({ page }) => {
     await grantSiteAccess(page)
