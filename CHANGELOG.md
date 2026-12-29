@@ -15,6 +15,14 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Cleanup after the test database (2026-12-29)_
+
+### Changed
+- Dependabot PRs no longer need a changelog line.
+
+### Fixed
+- The live database and the migrations match again. Drops two staff read policies and a leftover function that nothing used, and records the stricter `staff` permissions live already had.
+
 _Secret scanning (2026-12-29)_
 
 ### Added
