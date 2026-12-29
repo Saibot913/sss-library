@@ -2,6 +2,16 @@
 
 React + Vite + Tailwind CSS front end for the library catalog, backed by Supabase. Originally scaffolded in Figma Make; runs as a normal standalone project now — `vite.config.ts` only uses Figma Make-specific config when that platform's generated files are present, and falls back to plain defaults otherwise.
 
+## Working rules
+
+- **Merging a PR with a migration changes the live database** within seconds: Supabase applies new files in `supabase/migrations/` on every merge to `main`. Say so in the PR. Never edit a migration that's already merged; add a new one.
+- Ask the owner before anything else that changes the live database, or a Supabase, Netlify or GitHub setting, and before merging any PR.
+- Never push to `main`. Follow [GIT_WORKFLOW.md](project-instructions/GIT_WORKFLOW.md), and add a line under `[Unreleased]` in `CHANGELOG.md` in every PR.
+- This repo is public. No secrets, and no real patron data in code, tests, screenshots or PRs.
+- Before a PR: `pnpm typecheck`, `pnpm build`, and the tests for what you touched. A new table or database function also needs a case in `supabase/tests/rls_test.sql`.
+- Reviewing: check `git diff --stat` for deletions nobody meant to make, then use the `bmad-code-review` skill in `.claude/skills/`. Add `bmad-testarch-test-review` when tests changed, and `bmad-testarch-nfr` for migrations, access rules or sign-in.
+- What's open is in [planning_docs/todo.md](planning_docs/todo.md).
+
 ## Development Server
 
 Not auto-started outside the Figma Make platform. Run `pnpm dev` to start it (see [README.md](README.md) for full setup, including the required `.env`). If this project is open inside Figma Make specifically, that platform runs its own dev server on `$PORT` automatically and you don't need to start one.
