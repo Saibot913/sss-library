@@ -3,7 +3,8 @@ name: E2E
 # Runs the Playwright critical-path suite on every PR into main so a broken
 # signup/login/checkout/staff-return flow can't merge silently (see
 # tests/README.md and the incidents referenced in CHANGELOG.md this suite
-# was written to catch).
+# was written to catch). Everything runs against a database created inside the
+# job, so it needs no secrets and works on Dependabot and fork PRs too.
 on:
   pull_request:
     branches: [main]
@@ -31,14 +32,21 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      - name: Install the Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+
+      # An empty database inside this job: every migration in order, then
+      # supabase/seed.sql. Fails if the migrations can't rebuild the database.
+      - name: Start a throwaway database
+        run: pnpm db:start > /dev/null
+
+      - name: Test the access rules
+        run: pnpm test:db
+
       - name: Run e2e suite
         run: pnpm test:e2e
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TEST_PATRON_EMAIL: ${{ secrets.TEST_PATRON_EMAIL }}
-          TEST_STAFF_EMAIL: ${{ secrets.TEST_STAFF_EMAIL }}
 
       - name: Upload Playwright report
         if: failure()

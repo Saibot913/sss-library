@@ -1,19 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
-import { config as dotenvConfig } from 'dotenv'
 import path from 'node:path'
-import { getBaseUrl } from './tests/support/base-url'
+import { getBaseUrl, PORT } from './tests/support/base-url'
+import { localSupabase } from './tests/support/local-supabase'
 
 // package.json sets "type": "module", so this file loads as ESM - no __dirname.
 const __dirname = import.meta.dirname
 
-// Nothing else loads the app's .env into process.env for the test runner.
-dotenvConfig({ path: path.resolve(__dirname, '.env') })
-// Test-only vars (service-role key, seeded test account emails) - see
-// tests/.env.example. Loaded second so it can add to, not just override,
-// the app's own .env.
-dotenvConfig({ path: path.resolve(__dirname, 'tests/.env') })
-
-const PORT = process.env.PORT || '8457'
+// Fails here, before anything starts, unless a local Supabase is running.
+const { url: supabaseUrl, publishableKey } = localSupabase()
 const baseURL = getBaseUrl()
 
 export default defineConfig({
@@ -51,8 +45,10 @@ export default defineConfig({
   webServer: {
     command: `pnpm dev`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Always our own server: one already running could be using the live database.
+    reuseExistingServer: false,
     timeout: 120_000,
-    env: { PORT },
+    // These win over the app's .env, which points at live.
+    env: { PORT, VITE_SUPABASE_URL: supabaseUrl, VITE_SUPABASE_PUBLISHABLE_KEY: publishableKey },
   },
 })

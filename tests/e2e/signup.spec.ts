@@ -1,5 +1,6 @@
 import { test, expect } from '../support/merged-fixtures'
 import { grantSiteAccess } from '../support/helpers/site-access'
+import { sessionStorageKey } from '../support/local-supabase'
 import { mintSessionForEmail } from '../support/mint-session'
 
 // Supabase's project-level redirect-URL allowlist (configured in the
@@ -10,8 +11,7 @@ import { mintSessionForEmail } from '../support/mint-session'
 // brand-new, never-seen-before email, then verifies the part of the flow
 // that's actually testable: landing on profile completion and reaching the
 // catalog after filling it in.
-const SUPABASE_PROJECT_REF = 'gpekfosbyobdffavrumi'
-const SUPABASE_STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`
+const SUPABASE_STORAGE_KEY = sessionStorageKey()
 
 test.describe('Signup', () => {
   test('[P0] a brand-new patron completes their profile and lands on the catalog', async ({ page }) => {
@@ -37,8 +37,7 @@ test.describe('Signup', () => {
     await page.getByRole('textbox', { name: 'Phone Number' }).fill('555-0199')
     await page.getByRole('button', { name: 'Save profile' }).click()
 
-    // Then: they can continue on to the catalog
-    await page.getByRole('button', { name: 'Continue to catalog' }).click()
+    // Then: saving takes them straight to the catalog
     await expect(page).toHaveURL(/\/catalog$/)
   })
 })

@@ -10,12 +10,11 @@ import {
 } from '@seontechnologies/playwright-utils/auth-session'
 import { getBaseUrl } from './base-url'
 import { mintSessionForEmail } from './mint-session'
-import { testPatronEmail } from './supabase-admin'
+import { sessionStorageKey, TEST_PATRON_EMAIL } from './local-supabase'
 
 // Supabase's browser client persists the session under this localStorage key
 // (derived from the project ref in VITE_SUPABASE_URL). See src/lib/supabaseClient.ts.
-const SUPABASE_PROJECT_REF = 'gpekfosbyobdffavrumi'
-const SUPABASE_STORAGE_KEY = `sb-${SUPABASE_PROJECT_REF}-auth-token`
+const SUPABASE_STORAGE_KEY = sessionStorageKey()
 
 type StorageOrigin = { origin: string; localStorage?: { name: string; value: string }[] }
 type SupabaseStoredSession = { access_token: string; expires_at?: number } // expires_at: unix seconds
@@ -39,8 +38,8 @@ const supabaseAuthProvider: AuthProvider = {
   // userIdentifier doubles as the email to mint a session for - defaults to
   // the seeded patron account (see tests/support/seed-test-accounts.ts).
   // Tests needing the staff account opt in with
-  // `test.use({ authOptions: { userIdentifier: process.env.TEST_STAFF_EMAIL } })`.
-  getUserIdentifier: options => options?.userIdentifier ?? process.env.TEST_PATRON_EMAIL ?? 'default-user',
+  // `test.use({ authOptions: { userIdentifier: TEST_STAFF_EMAIL } })`.
+  getUserIdentifier: options => options?.userIdentifier ?? TEST_PATRON_EMAIL,
 
   extractToken: tokenData => parseSupabaseSession(tokenData)?.access_token ?? null,
 
@@ -91,7 +90,7 @@ const supabaseAuthProvider: AuthProvider = {
       return cached
     }
 
-    const email = options?.userIdentifier ?? testPatronEmail()
+    const email = options?.userIdentifier ?? TEST_PATRON_EMAIL
     const session = await mintSessionForEmail(email)
     const tokenData = {
       origins: [
@@ -133,12 +132,12 @@ const authFixturesBase = base.extend<AuthFixtures>(
 // opts in with `test.use({ authSessionEnabled: true })`.
 // createAuthFixtures() also defaults authOptions.userIdentifier to the
 // literal string 'default', not undefined - so the `options?.userIdentifier
-// ?? testPatronEmail()` fallback in manageAuthToken above never actually
+// ?? TEST_PATRON_EMAIL` fallback in manageAuthToken above never actually
 // triggers unless a spec overrides authOptions itself. Default it here to
 // the seeded patron account instead; staff-only specs override with
-// `test.use({ authOptions: { userIdentifier: process.env.TEST_STAFF_EMAIL } })`.
+// `test.use({ authOptions: { userIdentifier: TEST_STAFF_EMAIL } })`.
 export const test = authFixturesBase.extend<AuthFixtures>({
   authSessionEnabled: false,
-  authOptions: { userIdentifier: process.env.TEST_PATRON_EMAIL },
+  authOptions: { userIdentifier: TEST_PATRON_EMAIL },
 })
 export { expect } from '@playwright/test'
