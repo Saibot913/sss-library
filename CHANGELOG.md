@@ -15,6 +15,11 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Secret scanning (2026-12-29)_
+
+### Added
+- gitleaks checks every PR for committed keys and passwords, and the whole history once a week (`.github/workflows/secret-scan.yml`). To also block them before you commit, run `pre-commit install` once: see `project-instructions/GIT_WORKFLOW.md`.
+
 _Throwaway test database (2026-12-29)_
 
 ### Added

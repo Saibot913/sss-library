@@ -31,6 +31,15 @@ git add src/lib/books.ts      # stage specific files — avoid `git add .` if yo
 git commit -m "Implement fetchBooks() against books+copies tables"
 ```
 
+**Turn on the secret check (once per clone).** This repo is public, so a committed key is leaked the moment you push. This stops the commit instead:
+
+```bash
+brew install pre-commit   # or: pipx install pre-commit
+pre-commit install        # the first commit after this takes a minute to set up
+```
+
+If it blocks you, take the secret out of the file. If a real one was already pushed, tell a maintainer so the key can be replaced; deleting it in a later commit isn't enough. For a false alarm, add that exact value and file to `.gitleaks.toml`.
+
 Push your branch to GitHub regularly too, not just at the end — it's your backup if your laptop dies, and it lets others see your progress:
 
 ```bash
