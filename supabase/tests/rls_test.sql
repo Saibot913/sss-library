@@ -256,7 +256,7 @@ do $$ begin
   perform public.test_become('c');
   assert public.is_staff(), 'C is staff';
   assert (select count(*) from public.checkouts where full_label like 'RLS.%') = 2, 'staff see every loan';
-  assert (select count(*) from public.profiles where email like '%@example.invalid') = 3, 'staff see every profile';
+  assert (select array_agg(email) from public.profiles) = '{staff-c@example.invalid}', 'staff read patrons through functions, not the profiles table';
   assert 'staff-c@example.invalid' in (select email from public.list_staff()), 'staff can list staff';
   assert (select count(*) from public.staff_list_checkouts() where full_label like 'RLS.%') = 2, 'staff loans page';
 
