@@ -2,8 +2,9 @@
 
 What was built and the reasons worth remembering. `CHANGELOG.md` has the full list.
 
-## 2026-12: tests off the live library
+## 2026-12: tests off the live library, BMAD removed
 - Tests run against a throwaway local database with made-up books. They used to borrow real ones.
+- The BMAD review skills were removed because nothing used them. The hook that blocks bad Playwright patterns stays.
 
 ## 2026-11: email, issue form, Thought for the Day retired
 - Sign-in emails send from the library's own Gmail through Supabase custom SMTP, and arrive in the inbox.
@@ -28,5 +29,4 @@ What was built and the reasons worth remembering. `CHANGELOG.md` has the full li
 - **Checkout** broke because the cart covered the sign-in form, and the profile form could open off-screen.
 - **Covers** come from Google Books, then Open Library. Most of these titles are in neither, so the 📖 placeholder is normal, not a bug. A failed lookup is never remembered as "no cover".
 - Titles became editable (`0023`), the waitlist opened, and the cart hold went back to 5 minutes.
-- Only the 4 BMAD skills our reviews use are kept in the repo.
 - Hosting is Netlify: `main` goes live, each PR gets a preview.

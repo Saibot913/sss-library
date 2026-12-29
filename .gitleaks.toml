@@ -13,7 +13,7 @@ regexes = ['''^sb_publishable_QSlyIMSQPW-5LJRdJ3FW8A_infUl-db$''']
 regexTarget = "secret"
 
 [[allowlists]]
-description = "Made-up token in a BMAD testing example."
+description = "Made-up token in a BMAD testing example. The files are gone, but old commits still have it."
 targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^\.claude/skills/bmad-testarch-(nfr|test-review)/resources/knowledge/api-testing-patterns\.md$''']
