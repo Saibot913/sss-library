@@ -19,7 +19,8 @@ _Cleanup after the test database (2026-12-29)_
 
 ### Changed
 - Dependabot PRs no longer need a changelog line.
-- `AGENTS.md` covers the local test database and working in Pane.
+- `AGENTS.md` covers the local test database, working in Pane, and the rules agents must follow: live database changes, merging, secrets and reviews.
+- Conductor workspaces no longer get a stray second copy of the BMAD files.
 - The checklist in `project-instructions/README.md` matches what's built: hours, address, main site link, patron returns and category cleanup are marked done.
 
 ### Removed
