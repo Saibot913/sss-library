@@ -27,6 +27,11 @@ _Throwaway test database (2026-12-29)_
 ### Changed
 - The e2e tests now run against a throwaway local Supabase with made-up books (`pnpm db:start`), and refuse to run against anything else. They used to borrow real books and create accounts in the live library. CI needs no secrets for them any more, so they also run on Dependabot PRs. See `tests/README.md`.
 
+_Planning docs (2026-12-29)_
+
+### Changed
+- `planning_docs/todo.md` now lists open items only. Known bugs moved to `bugs.md`, and finished work to a short `history.md`.
+
 _Stale availability (2026-12-29)_
 
 ### Fixed
