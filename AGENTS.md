@@ -9,7 +9,7 @@ React + Vite + Tailwind CSS front end for the library catalog, backed by Supabas
 - Never push to `main`. Follow [GIT_WORKFLOW.md](project-instructions/GIT_WORKFLOW.md), and add a line under `[Unreleased]` in `CHANGELOG.md` in every PR.
 - This repo is public. No secrets, and no real patron data in code, tests, screenshots or PRs.
 - Before a PR: `pnpm typecheck`, `pnpm build`, and the tests for what you touched. A new table or database function also needs a case in `supabase/tests/rls_test.sql`.
-- Reviewing: check `git diff --stat` for deletions nobody meant to make, then use the `bmad-code-review` skill in `.claude/skills/`. Add `bmad-testarch-test-review` when tests changed, and `bmad-testarch-nfr` for migrations, access rules or sign-in.
+- Reviewing: check `git diff --stat` for deletions nobody meant to make. Migrations, access rules, sign-in and CI changes get a second, read-only review before merging.
 - What's open is in [planning_docs/todo.md](planning_docs/todo.md).
 
 ## Development Server
