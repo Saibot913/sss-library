@@ -1,7 +1,7 @@
 import { test, expect, log } from '../support/merged-fixtures'
+import { localSupabase } from '../support/local-supabase'
 
-const SUPABASE_URL = process.env.API_URL ?? 'https://gpekfosbyobdffavrumi.supabase.co'
-const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+const { url: SUPABASE_URL, publishableKey: SUPABASE_ANON_KEY } = localSupabase()
 
 test.describe('Books API (Supabase PostgREST)', () => {
   test('[P0] the public books table is readable without auth', async ({ apiRequest }) => {
@@ -13,11 +13,11 @@ test.describe('Books API (Supabase PostgREST)', () => {
       baseUrl: SUPABASE_URL,
       path: '/rest/v1/books?select=book_code&limit=1',
       headers: {
-        apikey: SUPABASE_ANON_KEY ?? '',
+        apikey: SUPABASE_ANON_KEY,
         // Supabase's PostgREST needs both headers: apikey identifies the
         // project, Authorization is what it decodes to resolve the `anon`
         // role (this is what @supabase/supabase-js sends on every request).
-        Authorization: `Bearer ${SUPABASE_ANON_KEY ?? ''}`,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
     })
 

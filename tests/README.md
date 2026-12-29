@@ -2,53 +2,53 @@
 
 End-to-end tests for the SSS Library app, using Playwright.
 
+Everything runs against a throwaway Supabase on your own computer (or inside
+the CI job), filled with made-up books. The suite never touches the live
+library and needs no keys or `.env` file.
+
 ## Setup
+
+You need Docker running, the
+[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+and `psql`.
 
 ```bash
 pnpm install
 npx playwright install --with-deps chromium
-cp tests/.env.example tests/.env   # fill in SUPABASE_SERVICE_ROLE_KEY, see below
+pnpm db:start     # first time downloads a few GB
 ```
 
-The suite starts its own dev server (`pnpm dev`) automatically via
-`webServer` in [`playwright.config.ts`](../playwright.config.ts), so you
-don't need `pnpm dev` running separately first. That dev server still needs
-the app's own root `.env` (`VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`)
-set up per the root [README.md](../README.md).
+`pnpm db:start` creates an empty database, applies every file in
+`supabase/migrations/` in order, then loads `supabase/seed.sql`. Afterwards:
 
-### Auth: `tests/.env` and the seeded test accounts
+- `pnpm db:reset` rebuilds it from scratch. Run it after changing a migration
+  or the seed data.
+- `pnpm db:stop` shuts it down. If Docker runs in Colima, `colima stop` also
+  gives back the memory.
 
-Any spec that signs in (`test.use({ authSessionEnabled: true })`) mints a
-real Supabase session server-side via the service-role admin API — see
-[`tests/support/mint-session.ts`](support/mint-session.ts) and
-[`tests/support/auth-fixture.ts`](support/auth-fixture.ts). This needs `tests/.env` (gitignored, never commit real values —
-copy from `tests/.env.example`) with:
+The suite starts its own dev server on port 8458, so a `pnpm dev` you have open
+on 8457 (which uses the live library) is left alone.
 
-- `SUPABASE_SERVICE_ROLE_KEY` — from Supabase project settings > API.
-  **Server-side/test-runner only** — this must never go in the app's own
-  `.env`, in a browser-executed file, or be committed anywhere. See
-  [`README.md` #10](../README.md#10-deploy-email-auth) for the same rule
-  applied to the `auth-email` Edge Function.
-- `TEST_PATRON_EMAIL` / `TEST_STAFF_EMAIL` — dedicated test accounts, not
-  either real staff email. Before running signed-in specs for the first
-  time (or against a fresh database), seed these accounts once:
+### It refuses to run against live
 
-  ```bash
-  pnpm test:e2e:seed
-  ```
+[`tests/support/local-supabase.ts`](support/local-supabase.ts) gets the address
+and keys from `supabase status`, and stops the run unless the address is this
+computer. An old `tests/.env` is ignored; delete it if you have one, since it
+holds a live key.
 
-  This creates both accounts if they don't exist (Supabase's admin API,
-  not a real email), gives the patron a complete profile (checkout requires
-  one), and adds the staff account's row to the `staff` table. It's
-  idempotent — safe to rerun.
+### Test accounts
 
-The auth fixture defaults to the patron identity; opt into the staff one
-per-test with `test.use({ authOptions: { userIdentifier: process.env.TEST_STAFF_EMAIL } })`
-(see `tests/e2e/staff-return.spec.ts`).
+Two made-up accounts, a patron and a staff member, are created at the start of
+every run by [`seed-test-accounts.ts`](support/seed-test-accounts.ts). Specs
+that sign in (`test.use({ authSessionEnabled: true })`) get a real session from
+the local database: see [`mint-session.ts`](support/mint-session.ts) and
+[`auth-fixture.ts`](support/auth-fixture.ts). The patron is the default; for
+staff, use `test.use({ authOptions: { userIdentifier: TEST_STAFF_EMAIL } })`.
 
 ## Running tests
 
 ```bash
+pnpm test:db             # access rules only, a few seconds
 pnpm test:e2e            # headless, once
 pnpm test:e2e:headed     # watch the browser
 pnpm test:e2e:debug      # step through with the Playwright inspector
@@ -59,6 +59,11 @@ View the last HTML report: `npx playwright show-report`.
 ## Architecture
 
 - `tests/e2e/` — spec files (`*.spec.ts`)
+- `supabase/tests/rls_test.sql` — the access rules, tested directly in the
+  database as a signed-out visitor, a patron, another patron and staff. A new
+  table without row level security, or a new function missing from its list,
+  fails the test. Everything it does is rolled back.
+- `supabase/seed.sql` — the made-up catalog. Never put real people in it.
 - `tests/support/merged-fixtures.ts` — the **only** place specs import `test`
   from. Composes `@seontechnologies/playwright-utils` fixtures (API requests,
   network interception, network-error monitoring, `recurse`) with this
@@ -69,10 +74,8 @@ View the last HTML report: `npx playwright show-report`.
   password/API grant a test can drive directly, so `manageAuthToken` mints a
   real session server-side via the service-role admin API instead — see
   `tests/support/mint-session.ts` and the "Auth" section above.
-- `tests/support/seed-test-accounts.ts` — one-time (idempotent) setup for the
-  two accounts the suite signs in as. Run via `pnpm test:e2e:seed`.
-- `tests/support/global-setup.ts` — runs once before all tests; registers
-  the auth provider.
+- `tests/support/global-setup.ts` — runs once before all tests; checks the
+  catalog is there, creates the test accounts and registers the auth provider.
 - `tests/support/helpers/data-factories.ts` — test data builders. Uses
   `crypto.randomUUID()`/`Date.now()` rather than Faker (not installed).
 
@@ -110,12 +113,10 @@ config file). The hook fails open: if it errors, the write goes through.
 ## CI
 
 Wired into [`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml),
-runs on every PR into `main`. Needs `VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-`TEST_PATRON_EMAIL`, `TEST_STAFF_EMAIL` as repo secrets (Settings > Secrets
-and variables > Actions) — the test accounts still need `pnpm test:e2e:seed`
-run once against that Supabase project before signed-in specs will pass in
-CI. Uploads `playwright-report/`/`test-results/` as artifacts on failure.
+runs on every PR into `main`. It builds the database inside the job, runs
+`pnpm test:db`, then the Playwright suite. It uses no repo secrets, so it works
+on Dependabot PRs too. Uploads `playwright-report/`/`test-results/` as
+artifacts on failure.
 
 ## Knowledge base
 
@@ -130,5 +131,5 @@ isn't one of them) — see `playwright-utils-mandate.md`, `auth-session.md`,
 
 - **Serial runs.** `playwright.config.ts` uses one worker: the checkout and staff-return specs both reserve copies for the same seeded patron and would otherwise click each other's reservations.
 - **`grantSiteAccess` helper.** There is no site password any more. The helper (kept under its old name) now just marks the first-visit sign-in popup as already seen, so it doesn't cover the page under test.
-- **Books go back.** The suite borrows real books from the live library. Any spec that reserves or checks out must have `test.afterEach(returnTestPatronBooks)` (`tests/support/helpers/return-test-loans.ts`), so patrons can still borrow them afterwards.
-- **Loan lifecycle.** `staff-return.spec.ts` walks reserved -> checked out -> return shelf -> back on shelf; `checkout.spec.ts` covers the cart reservation dialog and the patron's Check Out. These run against the live Supabase project, so the lifecycle migrations (`20261016*`) must be applied first.
+- **Books go back.** The seed has only a few copies. Any spec that reserves or checks out must have `test.afterEach(returnTestPatronBooks)` (`tests/support/helpers/return-test-loans.ts`), so the next one finds them free.
+- **Loan lifecycle.** `staff-return.spec.ts` walks reserved -> checked out -> return shelf -> back on shelf; `checkout.spec.ts` covers the cart reservation dialog and the patron's Check Out.

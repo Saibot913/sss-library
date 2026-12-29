@@ -14,7 +14,10 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",
-    "test:e2e:seed": "node --experimental-strip-types tests/support/seed-test-accounts.ts"
+    "test:db": "scripts/db_test.sh",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,edge-runtime,storage-api,postgres-meta,supavisor,mailpit",
+    "db:reset": "supabase db reset --local",
+    "db:stop": "supabase stop"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.0",
@@ -30,7 +33,6 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
-    "dotenv": "^17.4.2",
     "oxfmt": "^0.2.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0",

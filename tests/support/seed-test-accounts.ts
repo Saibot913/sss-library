@@ -1,11 +1,7 @@
-// One-time (idempotent) setup for the two accounts the e2e suite signs in
-// as. Run manually, not on every test run - see tests/README.md.
-//
-//   node --experimental-strip-types tests/support/seed-test-accounts.ts
-//
-// Needs SUPABASE_SERVICE_ROLE_KEY, TEST_PATRON_EMAIL, TEST_STAFF_EMAIL in
-// tests/.env (gitignored - never commit real values).
-import { createAdminClient, testPatronEmail, testStaffEmail } from './supabase-admin.ts'
+// The two accounts the suite signs in as, created in the local database at the
+// start of every run (see global-setup.ts). Safe to repeat.
+import { TEST_PATRON_EMAIL, TEST_STAFF_EMAIL } from './local-supabase'
+import { createAdminClient } from './supabase-admin'
 
 async function findUserByEmail(admin: ReturnType<typeof createAdminClient>, email: string) {
   // No admin.auth.admin.getUserByEmail() in this supabase-js version - list and filter.
@@ -26,7 +22,7 @@ async function ensureUser(admin: ReturnType<typeof createAdminClient>, email: st
 
 async function seedPatron() {
   const admin = createAdminClient()
-  const email = testPatronEmail()
+  const email = TEST_PATRON_EMAIL
   const user = await ensureUser(admin, email)
 
   // Checkout requires a complete profile (first/last/phone) - see
@@ -39,13 +35,11 @@ async function seedPatron() {
       { onConflict: 'id' },
     )
   if (error) throw error
-
-  console.log(`Seeded test patron: ${email} (${user.id})`)
 }
 
 async function seedStaff() {
   const admin = createAdminClient()
-  const email = testStaffEmail()
+  const email = TEST_STAFF_EMAIL
   const user = await ensureUser(admin, email)
 
   const { error: profileError } = await admin
@@ -60,9 +54,9 @@ async function seedStaff() {
   // supabase/migrations/0013_reconcile_staff_email_schema.sql.
   const { error: staffError } = await admin.from('staff').upsert({ email: email.toLowerCase() }, { onConflict: 'email' })
   if (staffError) throw staffError
-
-  console.log(`Seeded test staff: ${email} (${user.id})`)
 }
 
-await seedPatron()
-await seedStaff()
+export async function seedTestAccounts() {
+  await seedPatron()
+  await seedStaff()
+}

@@ -10,7 +10,7 @@ import { grantSiteAccess } from '../support/helpers/site-access'
 test.describe('Checkout', () => {
   test.use({ authSessionEnabled: true }) // defaults to the seeded patron identity
 
-  // Runs even when the test fails: these are real library books.
+  // Runs even when the test fails, so the next test finds its copies free.
   test.afterEach(returnTestPatronBooks)
 
   test('[P0] a signed-in patron checks out an available book and it is reserved for pickup', async ({ page }) => {

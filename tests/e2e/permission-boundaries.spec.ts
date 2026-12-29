@@ -1,9 +1,8 @@
 import { test, expect } from '../support/merged-fixtures'
 import { mintSessionForEmail } from '../support/mint-session'
-import { testPatronEmail } from '../support/supabase-admin'
+import { localSupabase, TEST_PATRON_EMAIL } from '../support/local-supabase'
 
-const SUPABASE_URL = process.env.API_URL ?? 'https://gpekfosbyobdffavrumi.supabase.co'
-const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
+const { url: SUPABASE_URL, publishableKey: SUPABASE_ANON_KEY } = localSupabase()
 
 // Security test: a signed-in PATRON calling staff-only RPCs directly
 // (bypassing the UI, which never exposes these to a patron) must be
@@ -13,7 +12,7 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
 // 0025_fix_staff_return_book_ambiguous_column.sql (staff_return_book).
 test.describe('Permission boundaries', () => {
   test('[P0] a patron calling staff_list_checkouts directly is rejected', async ({ apiRequest }) => {
-    const session = await mintSessionForEmail(testPatronEmail())
+    const session = await mintSessionForEmail(TEST_PATRON_EMAIL)
 
     const { status, body } = await apiRequest<{ message?: string }>({
       method: 'POST',
@@ -32,7 +31,7 @@ test.describe('Permission boundaries', () => {
   })
 
   test('[P0] a patron calling staff_return_book directly is rejected', async ({ apiRequest }) => {
-    const session = await mintSessionForEmail(testPatronEmail())
+    const session = await mintSessionForEmail(TEST_PATRON_EMAIL)
 
     const { status, body } = await apiRequest<{ message?: string }>({
       method: 'POST',

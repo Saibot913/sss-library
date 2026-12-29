@@ -2,25 +2,24 @@ import { test, expect } from '../support/merged-fixtures'
 import { returnTestPatronBooks } from '../support/helpers/return-test-loans'
 import { grantSiteAccess } from '../support/helpers/site-access'
 import { mintSessionForEmail } from '../support/mint-session'
-import { testPatronEmail } from '../support/supabase-admin'
+import { localSupabase, TEST_PATRON_EMAIL, TEST_STAFF_EMAIL } from '../support/local-supabase'
 
-const SUPABASE_URL = process.env.API_URL ?? 'https://gpekfosbyobdffavrumi.supabase.co'
-const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
+const { url: SUPABASE_URL, publishableKey: SUPABASE_ANON_KEY } = localSupabase()
 
 // Full loan lifecycle on the staff page: reserved -> checked out (by the
 // patron) -> returned -> back on the shelf. (staff_return_book() once had a real SQL bug, 42702
 // "ambiguous column", that broke every return silently - see
 // supabase/migrations/0025_fix_staff_return_book_ambiguous_column.sql.)
 test.describe('Staff returns', () => {
-  test.use({ authSessionEnabled: true, authOptions: { userIdentifier: process.env.TEST_STAFF_EMAIL } })
+  test.use({ authSessionEnabled: true, authOptions: { userIdentifier: TEST_STAFF_EMAIL } })
 
-  // Runs even when the test fails: these are real library books.
+  // Runs even when the test fails, so the next test finds its copies free.
   test.afterEach(returnTestPatronBooks)
 
   test('[P0] a reserved book goes checked out -> return shelf -> back on the shelf', async ({ page, apiRequest }) => {
     // Given: a fresh reservation, created through the same RPC the cart's
     // "Check Out" button calls, using the seeded patron's own session.
-    const patronSession = await mintSessionForEmail(testPatronEmail())
+    const patronSession = await mintSessionForEmail(TEST_PATRON_EMAIL)
     const patronHeaders = {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${patronSession.access_token}`,

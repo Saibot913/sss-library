@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { mintSessionForEmail } from '../mint-session'
-import { createAnonClient, testPatronEmail, testStaffEmail } from '../supabase-admin'
+import { TEST_PATRON_EMAIL, TEST_STAFF_EMAIL } from '../local-supabase'
+import { createAnonClient } from '../supabase-admin'
 
 async function clientFor(session: Session) {
   const client = createAnonClient()
@@ -10,14 +11,13 @@ async function clientFor(session: Session) {
 }
 
 /**
- * Puts back every book the seeded test patron has reserved or on loan. The
- * suite runs against the real library, so a book it leaves out is one that
- * real patrons can't borrow. Only ever touches the test patron's own books,
- * through the same functions the app calls.
+ * Puts back every book the test patron has reserved or on loan, so one test's
+ * loans don't use up the few copies the next test needs. Goes through the same
+ * functions the app calls.
  */
 export async function returnTestPatronBooks(): Promise<void> {
-  const patron = await clientFor(await mintSessionForEmail(testPatronEmail()))
-  const staff = await clientFor(await mintSessionForEmail(testStaffEmail()))
+  const patron = await clientFor(await mintSessionForEmail(TEST_PATRON_EMAIL))
+  const staff = await clientFor(await mintSessionForEmail(TEST_STAFF_EMAIL))
 
   const call = async (client: typeof patron, fn: string, args = {}) => {
     const { data, error } = await client.rpc(fn, args)

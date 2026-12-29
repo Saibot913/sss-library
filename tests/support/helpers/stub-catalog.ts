@@ -1,9 +1,9 @@
 import type { InterceptNetworkCallFn } from '@seontechnologies/playwright-utils/intercept-network-call'
 
 /**
- * Serves the real catalog with every copy available except the first book's,
- * which are all checked out while `isOnLoan()` is true. The suite runs against
- * the real library, so a spec can't rely on anything being on loan (or not).
+ * Serves the seeded catalog with every copy available except the first book's,
+ * which are all checked out while `isOnLoan()` is true. Other specs borrow and
+ * return the same copies, so a spec can't rely on what is on loan.
  *
  * Returns the first book's title, once the page has loaded the catalog.
  */

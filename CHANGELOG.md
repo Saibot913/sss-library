@@ -15,6 +15,15 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Throwaway test database (2026-12-29)_
+
+### Added
+- `supabase/migrations/0000` creates the original `books` and `copies` tables, so the migrations can rebuild the whole database from empty. Changes nothing on live, but must be marked as applied there before the next `supabase db push`: `supabase migration repair --status applied 0000 --remote`.
+- `pnpm test:db` tests the access rules as a signed-out visitor, a patron, another patron and staff. Runs in the `e2e` check.
+
+### Changed
+- The e2e tests now run against a throwaway local Supabase with made-up books (`pnpm db:start`), and refuse to run against anything else. They used to borrow real books and create accounts in the live library. CI needs no secrets for them any more, so they also run on Dependabot PRs. See `tests/README.md`.
+
 _Stale availability (2026-12-29)_
 
 ### Fixed
