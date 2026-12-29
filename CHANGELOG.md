@@ -20,6 +20,9 @@ _Cleanup after the test database (2026-12-29)_
 ### Changed
 - Dependabot PRs no longer need a changelog line.
 
+### Removed
+- The accounts and loans that old test runs left in the live library. Staff dashboard counts now show real activity only.
+
 ### Fixed
 - The live database and the migrations match again. Drops two staff read policies and a leftover function that nothing used, and records the stricter `staff` permissions live already had.
 
