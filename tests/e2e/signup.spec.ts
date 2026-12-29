@@ -37,8 +37,7 @@ test.describe('Signup', () => {
     await page.getByRole('textbox', { name: 'Phone Number' }).fill('555-0199')
     await page.getByRole('button', { name: 'Save profile' }).click()
 
-    // Then: they can continue on to the catalog
-    await page.getByRole('button', { name: 'Continue to catalog' }).click()
+    // Then: saving takes them straight to the catalog
     await expect(page).toHaveURL(/\/catalog$/)
   })
 })
