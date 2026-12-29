@@ -11,9 +11,16 @@ import { fileURLToPath } from 'node:url'
 // only if present and fall back to defaults otherwise.
 const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 const siteConfigPath = path.resolve(projectRoot, './.figma/make/site.json')
-const siteConfiguration: FigmaSiteConfiguration = fs.existsSync(siteConfigPath)
+const isFigmaMake = fs.existsSync(siteConfigPath)
+const siteConfiguration: FigmaSiteConfiguration = isFigmaMake
   ? JSON.parse(fs.readFileSync(siteConfigPath, 'utf-8'))
   : {}
+
+// Only this machine can reach the dev server by default: a network-exposed one
+// lets anyone on the same Wi-Fi hit whatever hole the installed Vite has. Figma
+// Make's preview needs it exposed; to test on a phone, run `pnpm dev --host`.
+const host = isFigmaMake ? '0.0.0.0' : 'localhost'
+const port = parseInt(process.env.PORT || '8457')
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -40,14 +47,14 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host,
+      port,
       strictPort: true,
       watch: { ignored: ['**/.figma/**'] },
     },
     preview: {
-      host: '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host,
+      port,
     },
   }
 })

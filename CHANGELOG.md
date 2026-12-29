@@ -15,6 +15,15 @@ When a set of changes is ready to be called a release: bump `version` in `packag
 
 ## [Unreleased]
 
+_Dev server and dependency security (2026-12-29)_
+
+### Changed
+- `pnpm dev` now runs on port **8457** (was 8443, which clashes with other software) and only accepts connections from your own computer. Use `pnpm dev --host` to open it from a phone. Figma Make still gets a network-visible server. If your `tests/.env` sets `BASE_URL=http://localhost:8443`, delete that line.
+
+### Fixed
+- Dependency advisories that were failing the CI audit: vite 8.3.3 -> 8.3.7 (critical: remote code execution through a network-exposed dev server), react-router-dom 7.18.2 -> 7.18.8, `@seontechnologies/playwright-utils` 4.4.0 -> 4.7.0 (brings patched papaparse), and overrides for `unzipper` and `uuid`. Supersedes Dependabot PR #66.
+- The "Join Waitlist" e2e test no longer fails when nothing in the library happens to be on loan.
+
 _Auth email sender (2026-11-29)_
 
 ### Changed

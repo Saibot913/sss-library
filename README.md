@@ -139,7 +139,7 @@ There's a third, optional variable in `.env.example`: `VITE_GOOGLE_BOOKS_API_KEY
 pnpm dev
 ```
 
-Leave this running in your terminal. It'll print a URL like `http://localhost:8443` — open that in your browser. That's the live site, running on your machine. Saving any code change auto-refreshes it.
+Leave this running in your terminal. It'll print a URL like `http://localhost:8457` — open that in your browser. That's the live site, running on your machine. Saving any code change auto-refreshes it. Only your own computer can open it; to try it on a phone on the same Wi-Fi, run `pnpm dev --host`.
 
 To stop it later: click into the terminal and press `Ctrl + C`.
 

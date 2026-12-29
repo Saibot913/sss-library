@@ -13,7 +13,7 @@ dotenvConfig({ path: path.resolve(__dirname, '.env') })
 // the app's own .env.
 dotenvConfig({ path: path.resolve(__dirname, 'tests/.env') })
 
-const PORT = process.env.PORT || '8443'
+const PORT = process.env.PORT || '8457'
 const baseURL = getBaseUrl()
 
 export default defineConfig({

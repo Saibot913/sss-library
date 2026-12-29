@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 // A single fixed APP_ORIGIN can't represent every environment this runs
 // against: Conductor assigns a different port per workspace
-// ($CONDUCTOR_PORT), and plain `pnpm dev` falls back to 8443 if PORT
+// ($CONDUCTOR_PORT), and plain `pnpm dev` falls back to 8457 if PORT
 // isn't set (see vite.config.ts). Locking CORS + the redirect target to
 // one exact origin meant every dev workspace except whichever one
 // happened to match APP_ORIGIN failed outright — the browser blocks the
