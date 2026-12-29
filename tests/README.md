@@ -103,8 +103,8 @@ files matched by `testGlobs` in `.tea/enforce-config.json` (currently
 `tests/**/*.spec.{ts,js}`), plus a sweep when a Claude Code turn ends. It
 blocks banned patterns (`.only`, `page.waitForTimeout`, `page.route`/raw
 `request.*` on app endpoints, `console.log` in tests, etc.) at write time
-instead of waiting for review. Severity comes from
-`bmad-testarch-test-review`'s criteria registry, not the hook itself. To
+instead of waiting for review. It comes from BMAD's test-review skill, which is
+no longer in this repo, so the criteria file it names is only in git history. To
 turn a specific rule off, add it to `disabledRules` in
 `.tea/enforce-config.json` and say why in the commit — don't edit the hook
 script itself (it's a byte-for-byte copy checked against a hash in that same
@@ -117,15 +117,6 @@ runs on every PR into `main`. It builds the database inside the job, runs
 `pnpm test:db`, then the Playwright suite. It uses no repo secrets, so it works
 on Dependabot PRs too. Uploads `playwright-report/`/`test-results/` as
 artifacts on failure.
-
-## Knowledge base
-
-The scaffolding follows patterns from BMAD's `tea` module knowledge base
-(tracked in this repo at `.claude/skills/bmad-testarch-test-review/resources/knowledge/`
-and `.claude/skills/bmad-testarch-nfr/resources/knowledge/` — only the skills
-this project's review tooling actually calls are kept, `bmad-testarch-framework`
-isn't one of them) — see `playwright-utils-mandate.md`, `auth-session.md`,
-`playwright-config.md`, `data-factories.md`.
 
 ## Notes added in v1 edits
 
